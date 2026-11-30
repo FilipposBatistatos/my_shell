@@ -3,8 +3,11 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
-#define SHELL_READ_BUFSIZE 4000
+#define SHELL_READ_BUFSIZE 64
+#define SHELL_TOKEN_BUFSIZE 64
+#define SHELL_TOKEN_DELIM " \t\r\n\a" // Space, tab, CR, newline, bell
 
 char *shell_read_line(void) {
     int bufsize = SHELL_READ_BUFSIZE;
@@ -33,13 +36,48 @@ char *shell_read_line(void) {
 
         // If we exceed the buffer, we need to reallocate
         if (position >= bufsize) {
-            buffer += SHELL_READ_BUFSIZE;
+            bufsize += SHELL_READ_BUFSIZE;
+            buffer = realloc(buffer, bufsize);
             if (!buffer) {
                 fprintf(stderr, "shell: allocation error\n");
                 exit(EXIT_FAILURE);
             }
         }
     }
+}
+
+char **shell_split_line(char *line) {
+    int bufsize = SHELL_TOKEN_BUFSIZE, position = 0;
+    char **tokens = malloc(bufsize * sizeof(char*));
+    char *token;
+
+    // Ensure memory allocation
+    if (!tokens) {
+        fprintf(stderr, "shell: allocation error\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Split the string into tokens based on the delimiters 
+    token = strtok(line, SHELL_TOKEN_DELIM);
+    while (token != NULL) {
+        tokens[position] = token;
+        ++position;
+
+        // Reallocate if we exceeded the buffer size
+        if (position >= bufsize) {
+            bufsize += SHELL_TOKEN_BUFSIZE;
+            tokens = realloc(tokens, bufsize * sizeof(char*));
+
+            if (!tokens) {
+                fprintf(stderr, "shell: allocation error\n");
+                exit(EXIT_FAILURE);
+            }
+        }
+
+        token = strtok(NULL, SHELL_TOKEN_DELIM);
+    }
+    tokens[position] = NULL;
+    return tokens;
 }
 
 void shell_loop() {
@@ -51,9 +89,9 @@ void shell_loop() {
         printf("> ");
         // Read
         line = shell_read_line();
-        printf("%s\n", line);
         // Parse
-        //args = shell_split_line(line);
+        args = shell_split_line(line);
+        printf("%s\n", *args);
         // Execute
         //status = shell_execute(args);
 

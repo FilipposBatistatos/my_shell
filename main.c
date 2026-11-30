@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define SHELL_READ_BUFSIZE 16
+#define SHELL_READ_BUFSIZE 4000
 
 char *shell_read_line(void) {
     int bufsize = SHELL_READ_BUFSIZE;
@@ -51,10 +51,11 @@ void shell_loop() {
         printf("> ");
         // Read
         line = shell_read_line();
+        printf("%s\n", line);
         // Parse
-        args = shell_split_line(line);
-        //Execute
-        status = shell_execute(args);
+        //args = shell_split_line(line);
+        // Execute
+        //status = shell_execute(args);
 
         free(line);
         free(args);

@@ -6,7 +6,6 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <sys/types.h>
 
 #define SHELL_READ_BUFSIZE 64
 #define SHELL_TOKEN_BUFSIZE 64
@@ -118,7 +117,7 @@ char *builtin_str[] = {
     "exit"
 };
 
-int (*builtin_func[]) (char **) {
+int (*builtin_func[]) (char **) = {
     &shell_cd,
     &shell_help,
     &shell_exit
@@ -157,6 +156,22 @@ int shell_exit(char **args) {
     return 0;
 }
 
+int shell_execute(char **args) {
+    int i; 
+
+    if (args[0] == NULL) {
+        return 1;
+    }
+
+    for (i = 0; i < shell_num_builtins(); ++i) {
+        if (strcmp(args[0], builtin_str[i]) == 0) {
+            return (*builtin_func[i])(args);
+        }
+    }
+
+    return shell_launch(args);
+}
+
 void shell_loop() {
     char *line;
     char **args;
@@ -168,9 +183,8 @@ void shell_loop() {
         line = shell_read_line();
         // Parse
         args = shell_split_line(line);
-        printf("%s\n", *args);
         // Execute
-        //status = shell_execute(args);
+        status = shell_execute(args);
 
         free(line);
         free(args);

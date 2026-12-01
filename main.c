@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <sys/types.h>
 
 #define SHELL_READ_BUFSIZE 64
 #define SHELL_TOKEN_BUFSIZE 64
@@ -78,6 +81,30 @@ char **shell_split_line(char *line) {
     }
     tokens[position] = NULL;
     return tokens;
+}
+
+int shell_execute(char **args) {
+    pid_t pid, wpid; // Process IDs
+    int status;
+
+    pid = fork(); // Returns the process ID of the child
+    if (pid == 0) {
+        // Child process
+        if (execvp(args[0], args) == -1) {
+            perror("shell");
+        }
+        exit(EXIT_FAILURE);
+    } else if (pid < 0) {
+        // Error forking
+        perror("shell");
+    } else {
+        // Parent process
+        do {
+            wpid = waitpid(pid, &status, WUNTRACED);
+        } while (!WIFEXITED(status) && !WIFSIGNALED(status));
+    }
+
+    return 1;
 }
 
 void shell_loop() {

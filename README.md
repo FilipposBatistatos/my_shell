@@ -1,5 +1,4 @@
 # My Shell
-## Or Philip's shell I guess
 
 A shell is a core part of the developer experience. 
 It is a small project to get back into programming, while exploring processes and how my most used program actually works.
